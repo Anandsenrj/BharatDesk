@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1E3A8A" />
+  <title>BharatDesk — Govt Jobs, Scholarships & Schemes Eligibility Platform</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchTab('home')">
+        <div class="brand-mark">भ</div>
+        <div class="brand-text">
+          <h1 id="brandTitle">BharatDesk</h1>
+          <span id="brandTagline">Opportunities You Actually Qualify For</span>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Primary Navigation">
+        <button data-tab="home" class="active" onclick="switchTab('home')">Home</button>
+        <button data-tab="matches" onclick="switchTab('matches')">Matches</button>
+        <button data-tab="saved" onclick="switchTab('saved')">Saved</button>
+        <button data-tab="profile" onclick="switchTab('profile')">Profile</button>
+        <button data-tab="admin" onclick="switchTab('admin')">Admin</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="lang-switch" role="group" aria-label="Language Switcher">
+          <button data-lang="en" class="active" onclick="setLanguage('en')">EN</button>
+          <button data-lang="hi" onclick="setLanguage('hi')">हिन्दी</button>
+          <button data-lang="hinglish" onclick="setLanguage('hinglish')">Hinglish</button>
+        </div>
+        <button id="authActionBtn" class="btn btn-primary btn-sm" onclick="handleAuthHeaderClick()">Phone Login</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME TAB -->
+    <section id="tab-home">
+      <div class="hero">
+        <div>
+          <div class="hero-kicker">🇮🇳 Stage 1 MVP: Govt Jobs & Scholarships Live</div>
+          <h2 id="heroTitle">Stop Searching Scattered Portals.</h2>
+          <p id="heroSubtitle">Fill your profile once. Discover Govt Jobs, Scholarships & Schemes matched to your exact eligibility and missing documents.</p>
+          <div class="hero-actions">
+            <button id="heroCheckMatchBtn" class="btn btn-accent" onclick="switchTab('matches')">Check My Matches</button>
+            <button id="heroDemoStudentBtn" class="btn btn-outline" onclick="demoLogin('student')">Try Demo Student (UP)</button>
+            <button id="heroDemoAdminBtn" class="btn btn-outline" onclick="demoLogin('admin')">Demo Admin</button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <strong id="statTotal">0</strong>
+            <span>Live Opportunities</span>
+          </div>
+          <div class="stat-box">
+            <strong id="statMatched">—</strong>
+            <span>You Qualify For</span>
+          </div>
+          <div class="stat-box">
+            <strong id="statUrgent">0</strong>
+            <span>Closing ≤15 Days</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-panel">
+        <div class="module-pills" id="modulePills"></div>
+        <div class="filter-row">
+          <input id="searchInput" class="input" type="search" placeholder="Search SSC, UP Scholarship, Railway, Mudra..." oninput="debouncedLoadHome()" />
+          <select id="stateFilter" class="select" onchange="loadOpportunities()"></select>
+          <select id="qualFilter" class="select" onchange="loadOpportunities()"></select>
+          <button id="urgentChip" class="toggle-chip" onclick="toggleFilterChip('urgent')">⏰ <span id="urgentChipLabel">Deadline ≤ 15 Days</span></button>
+          <button id="eligibleChip" class="toggle-chip" onclick="toggleFilterChip('eligible')">✅ <span id="eligibleChipLabel">Eligible Only</span></button>
+        </div>
+      </div>
+
+      <div id="homeGrid" class="cards-grid"></div>
+    </section>
+
+    <!-- MATCHES TAB -->
+    <section id="tab-matches" class="hidden">
+      <div class="section-header">
+        <div>
+          <h2 id="matchesTitle">Your Personalized Matches</h2>
+          <p id="matchesSubtitle">Ranked by eligibility & upcoming deadlines</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="switchTab('profile')">Edit Profile</button>
+      </div>
+      <div id="matchesContent"></div>
+    </section>
+
+    <!-- SAVED TAB -->
+    <section id="tab-saved" class="hidden">
+      <div class="section-header">
+        <div>
+          <h2 id="savedTitle">Saved & Deadline Reminders</h2>
+          <p id="savedSubtitle">Never miss an application deadline</p>
+        </div>
+      </div>
+      <div id="savedContent"></div>
+    </section>
+
+    <!-- PROFILE TAB -->
+    <section id="tab-profile" class="hidden">
+      <div class="panel">
+        <div class="section-header">
+          <div>
+            <h2 id="profileTitle">My Eligibility Profile & Document Locker</h2>
+            <p id="profileSubtitle">Stored securely under India DPDP Act consent guidelines.</p>
+          </div>
+          <span id="profilePctBadge" class="badge badge-blue">0% Complete</span>
+        </div>
+        <div class="progress-track"><div id="profileProgressFill" class="progress-fill" style="width: 0%"></div></div>
+        <div id="profileContent"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN TAB -->
+    <section id="tab-admin" class="hidden">
+      <div class="panel">
+        <div class="section-header">
+          <div>
+            <h2 id="adminTitle">Admin Curation Panel</h2>
+            <p id="adminSubtitle">Add, verify & update structured eligibility rules without code changes.</p>
+          </div>
+          <button id="adminAddBtn" class="btn btn-primary" onclick="openAdminFormModal()">+ Add Opportunity</button>
+        </div>
+        <div id="adminContent"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Mobile Navigation">
+    <button data-tab="home" class="active" onclick="switchTab('home')"><span class="icon">🏠</span><span class="lbl">Home</span></button>
+    <button data-tab="matches" onclick="switchTab('matches')"><span class="icon">🎯</span><span class="lbl">Matches</span></button>
+    <button data-tab="saved" onclick="switchTab('saved')"><span class="icon">🔖</span><span class="lbl">Saved</span></button>
+    <button data-tab="profile" onclick="switchTab('profile')"><span class="icon">👤</span><span class="lbl">Profile</span></button>
+    <button data-tab="admin" onclick="switchTab('admin')"><span class="icon">⚙️</span><span class="lbl">Admin</span></button>
+  </nav>
+
+  <!-- OTP LOGIN MODAL -->
+  <div id="otpModal" class="modal-backdrop">
+    <div class="modal" style="max-width: 440px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="otpModalTitle">Sign in with Mobile OTP</h3>
+          <p id="otpStep1Desc" style="font-size:13px; color:var(--text-muted); margin-top:4px;">Enter your 10-digit Indian mobile number to save matches and get deadline alerts.</p>
+        </div>
+        <button class="close-btn" onclick="closeModal('otpModal')">✕</button>
+      </div>
+      <div style="display:grid; gap:12px;">
+        <div class="field">
+          <label>Mobile Number (+91)</label>
+          <input id="otpPhoneInput" class="input" type="tel" maxlength="13" placeholder="e.g. 9876543210" />
+        </div>
+        <div id="recaptcha-container"></div>
+        <button id="sendOtpBtn" class="btn btn-primary" onclick="requestOtp()">Send OTP</button>
+
+        <div id="otpVerifyBox" class="hidden" style="display:grid; gap:10px; padding-top:8px; border-top:1px solid var(--border);">
+          <div id="demoOtpHint" class="badge badge-amber" style="width:fit-content;"></div>
+          <div class="field">
+            <label id="otpCodeLabel">Enter 6-digit OTP</label>
+            <input id="otpCodeInput" class="input" type="text" maxlength="6" placeholder="Enter OTP" />
+          </div>
+          <button id="verifyOtpBtn" class="btn btn-accent" onclick="verifyOtp()">Verify & Continue</button>
+        </div>
+
+        <div id="demoLoginRow" style="border-top:1px solid var(--border); padding-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" style="flex:1;" onclick="demoLogin('student')">Quick Demo Student</button>
+          <button class="btn btn-outline btn-sm" style="flex:1;" onclick="demoLogin('admin')">Quick Demo Admin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OPPORTUNITY DETAIL MODAL -->
+  <div id="detailModal" class="modal-backdrop">
+    <div class="modal" id="detailModalBody"></div>
+  </div>
+
+  <!-- ADMIN ADD/EDIT MODAL -->
+  <div id="adminFormModal" class="modal-backdrop">
+    <div class="modal" id="adminFormBody"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/static/i18n.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
